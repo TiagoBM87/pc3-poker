@@ -11,7 +11,11 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:rules": "vitest run --config vitest.rules.config.ts",
+    "emulators": "npx --yes firebase-tools emulators:start --only database",
+    "test:rules:emulator": "npx --yes firebase-tools emulators:exec --only database \"npm run test:rules\""
   },
   "dependencies": {
     "canvas-confetti": "^1.9.2",
@@ -24,6 +28,7 @@
     "tailwind-merge": "^2.2.0"
   },
   "devDependencies": {
+    "@firebase/rules-unit-testing": "^3.0.4",
     "@types/canvas-confetti": "^1.6.4",
     "@types/react": "^18.2.0",
     "@types/react-dom": "^18.2.0",

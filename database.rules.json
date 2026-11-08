@@ -2,8 +2,62 @@
   "rules": {
     "rooms": {
       "$roomId": {
-        ".read": true,
-        ".write": true
+        ".read": "auth != null",
+        ".write": "auth != null && !data.exists()",
+
+        "metadata": {
+          "title": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 80"
+          },
+          "createdAt": {
+            ".validate": "newData.isNumber() && newData.val() > 0"
+          },
+          "isRevealed": {
+            ".write": "auth != null && (data.parent().child('hostId').val() === auth.uid || (newData.val() === true && data.parent().child('timerEndsAt').val() != null && now >= data.parent().child('timerEndsAt').val()))",
+            ".validate": "newData.isBoolean()"
+          },
+          "timerEndsAt": {
+            ".write": "auth != null && (data.parent().child('hostId').val() === auth.uid || (data.parent().child('isRevealed').val() === true && newData.val() === null))",
+            ".validate": "newData.val() === null || newData.isNumber()"
+          },
+          "ownerId": {
+            ".validate": "newData.isString() && newData.val() === auth.uid && (!data.exists() || data.val() === newData.val())"
+          },
+          "hostId": {
+            ".write": "auth != null && (!data.exists() || data.val() === auth.uid || !root.child('rooms').child($roomId).child('participants').child(data.val()).exists() || (newData.val() === data.parent().child('ownerId').val() && newData.parent().parent().child('participants').child(newData.val()).exists()))",
+            ".validate": "newData.val() === null || (newData.isString() && newData.parent().parent().child('participants').child(newData.val()).exists())"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+
+        "participants": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.hasChildren(['name', 'role', 'joinedAt'])",
+            "name": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 40"
+            },
+            "role": {
+              ".validate": "newData.val() === 'VOTER' || newData.val() === 'OBSERVER'"
+            },
+            "joinedAt": {
+              ".validate": "newData.isNumber() && newData.val() > 0"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+
+        "votes": {
+          ".write": "auth != null && data.parent().child('metadata').child('hostId').val() === auth.uid",
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.isString() && newData.val().matches(/^(1|2|3|5|8|13|21|\\?|☕)$/)"
+          }
+        }
       }
     }
   }
